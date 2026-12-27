@@ -8,9 +8,33 @@ public enum Wording {
         return "\(Int(limit.percent.rounded()))%"
     }
 
-    /// The whole line in the menu bar: "5h 21% · 7d 5%".
+    /// The time left until a limit resets, short for the menu bar: "3h 40m", and in whole days for
+    /// more than one ("6d"). With no time to count down to, the window's own length instead.
+    public static func left(_ limit: Limit?, length: String, now: Date) -> String {
+        guard let at = limit?.resetsAt, at > now else { return length }
+        let seconds = at.timeIntervalSince(now)
+        if seconds >= 86_400 { return "\(Int(seconds / 86_400))d" }
+        return seconds < 60 ? "1m" : duration(seconds)
+    }
+
+    /// One limit in the menu bar: the time it has left, and how much of it is used.
+    public struct Part: Equatable, Sendable {
+        public let left: String
+        public let percent: String
+        public let level: Level
+    }
+
+    /// The session and the week, as the menu bar shows them.
+    public static func parts(_ usage: Usage?, now: Date) -> [Part] {
+        [(usage?.session, "5h"), (usage?.week, "7d")].map { limit, length in
+            let level = limit.flatMap { $0.hasReset(by: now) ? nil : usage?.level($0.percent) } ?? .normal
+            return Part(left: left(limit, length: length, now: now), percent: percent(limit, now: now), level: level)
+        }
+    }
+
+    /// The whole line in the menu bar as text: "3h 40m 21% · 6d 5%".
     public static func title(_ usage: Usage?, now: Date) -> String {
-        "5h \(percent(usage?.session, now: now)) · 7d \(percent(usage?.week, now: now))"
+        parts(usage, now: now).map { "\($0.left) \($0.percent)" }.joined(separator: " · ")
     }
 
     /// "6d 19h", "3h 40m", "12m", or "under a minute".

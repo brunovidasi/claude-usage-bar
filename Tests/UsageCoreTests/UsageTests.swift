@@ -19,7 +19,7 @@ final class UsageTests: XCTestCase {
     func testReadsTheListInOrder() {
         let read = usage(full)
         XCTAssertEqual(read?.limits.map(\.name), ["Session (5 hours)", "Week", "Week, Opus"])
-        XCTAssertEqual(Wording.title(read, now: now), "5h 21% · 7d 5%")
+        XCTAssertEqual(Wording.title(read, now: now), "3h 40m 21% · 6d 5%")
         XCTAssertNotNil(read?.week?.resetsAt, "a time with fractions of a second")
     }
 
@@ -45,8 +45,27 @@ final class UsageTests: XCTestCase {
 
     func testAWindowThatEndedShowsADash() {
         let later = now.addingTimeInterval(5 * 3600)
-        XCTAssertEqual(Wording.title(usage(full), now: later), "5h – · 7d 5%")
+        XCTAssertEqual(Wording.title(usage(full), now: later), "5h – · 6d 5%")
         XCTAssertEqual(Wording.title(nil, now: now), "5h – · 7d –")
+    }
+
+    func testTimeLeftInTheMenuBar() {
+        func left(_ seconds: TimeInterval) -> String {
+            Wording.left(Limit(kind: .week, name: "", percent: 0, resetsAt: now.addingTimeInterval(seconds)), length: "7d", now: now)
+        }
+        XCTAssertEqual(left(6 * 86_400 + 19 * 3600), "6d")
+        XCTAssertEqual(left(86_400), "1d")
+        XCTAssertEqual(left(86_399), "23h 59m")
+        XCTAssertEqual(left(12 * 60), "12m")
+        XCTAssertEqual(left(20), "1m")
+        XCTAssertEqual(left(0), "7d")
+        XCTAssertEqual(Wording.left(nil, length: "5h", now: now), "5h")
+    }
+
+    func testOnlyALimitStillRunningHasAColour() {
+        let read = usage(#"{"limits": [{"kind": "session", "percent": 95, "resets_at": "2026-12-27T07:00:00Z"}]}"#)
+        XCTAssertEqual(Wording.parts(read, now: now).map(\.level), [.critical, .normal])
+        XCTAssertEqual(Wording.parts(read, now: now.addingTimeInterval(3600)).map(\.level), [.normal, .normal])
     }
 
     func testWording() {

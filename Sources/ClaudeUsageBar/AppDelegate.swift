@@ -50,17 +50,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let now = Date()
         let usage = store.usage
         let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-        let title = NSMutableAttributedString(string: Wording.title(usage, now: now), attributes: [.font: font])
-
-        // Each percentage takes its own colour; the rest keeps the menu bar's.
-        var from = title.string.startIndex
-        for limit in [usage?.session, usage?.week] {
-            let text = Wording.percent(limit, now: now)
-            guard let range = title.string.range(of: text, range: from..<title.string.endIndex) else { continue }
-            from = range.upperBound
-            if let limit, !limit.hasReset(by: now), let color = usage?.level(limit.percent).color {
-                title.addAttribute(.foregroundColor, value: color, range: NSRange(range, in: title.string))
-            }
+        let title = NSMutableAttributedString()
+        func add(_ text: String, _ color: NSColor) {
+            title.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
+        }
+        // The times are quieter than the percentages, so the two are told apart at a glance.
+        for (index, part) in Wording.parts(usage, now: now).enumerated() {
+            add((index > 0 ? "  " : "") + part.left + " ", .secondaryLabelColor)
+            add(part.percent, part.level.color ?? .labelColor)
         }
         item.button?.attributedTitle = title
         item.button?.alphaValue = store.isStale ? 0.5 : 1

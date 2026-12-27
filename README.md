@@ -1,0 +1,44 @@
+# Claude Usage Bar
+
+Your Claude plan's usage in the Mac's menu bar, always visible:
+
+    5h 22% · 7d 5%
+
+The first number is the 5-hour session, the second the week. Each turns orange, then red, at the levels
+Anthropic sets (75% and 90% at the time of writing). A click shows when each limit resets, weekly limits
+per model if the plan has them, and Refresh, Open at login and Quit.
+
+It counts everything on the plan: claude.ai, Claude Code, desktop and mobile.
+
+## Install
+
+Needs macOS 14 or later, Xcode, and Claude Code signed in.
+
+    scripts/install.sh
+
+This builds the app, puts it in `~/Applications` and opens it. The first time, it also sets itself to open
+at login; the menu switches that off. Run it again after a change to the code.
+
+## How it works
+
+- Every 5 minutes, when the Mac wakes and when the menu opens, it asks
+  `https://api.anthropic.com/api/oauth/usage`.
+- It signs in with the login Claude Code keeps in the Keychain. It only reads that login, never saves or
+  renews it, and sends it only to `api.anthropic.com`.
+- It keeps the last reading (percentages and times, not the login) in its preferences, to show on opening.
+
+## When the numbers are greyed out
+
+They are the last ones read, and the menu says why. Usually the login has expired: it lasts a few hours and
+only Claude Code renews it, so use Claude Code once. A dash means the limit has reset since the last reading.
+
+The address isn't a documented Anthropic API, so it may change. If the menu says the answer can't be read,
+`Sources/UsageCore/Usage.swift` is the place to fix.
+
+## Development
+
+    swift test
+    scripts/build.sh
+    "dist/Claude Usage Bar.app/Contents/MacOS/ClaudeUsageBar" --print
+
+`--print` takes one reading and prints it without opening the app.

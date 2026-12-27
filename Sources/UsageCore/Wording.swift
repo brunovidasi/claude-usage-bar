@@ -17,7 +17,7 @@ public enum Wording {
         return seconds < 60 ? "1m" : duration(seconds)
     }
 
-    /// One limit in the menu bar: the time it has left, and how much of it is used.
+    /// One limit in the menu bar: how much of it is used, and the time it has left.
     public struct Part: Equatable, Sendable {
         public let left: String
         public let percent: String
@@ -32,9 +32,9 @@ public enum Wording {
         }
     }
 
-    /// The whole line in the menu bar as text: "3h 40m 21% · 6d 5%".
+    /// The whole line in the menu bar as text: "21% 3h 40m · 5% 6d".
     public static func title(_ usage: Usage?, now: Date) -> String {
-        parts(usage, now: now).map { "\($0.left) \($0.percent)" }.joined(separator: " · ")
+        parts(usage, now: now).map { "\($0.percent) \($0.left)" }.joined(separator: " · ")
     }
 
     /// "6d 19h", "3h 40m", "12m", or "under a minute".

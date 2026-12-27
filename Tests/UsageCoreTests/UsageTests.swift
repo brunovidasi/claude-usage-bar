@@ -19,13 +19,13 @@ final class UsageTests: XCTestCase {
     func testReadsTheListInOrder() {
         let read = usage(full)
         XCTAssertEqual(read?.limits.map(\.name), ["Session (5 hours)", "Week", "Week, Opus"])
-        XCTAssertEqual(Wording.title(read, now: now), "3h 40m 21% · 6d 5%")
+        XCTAssertEqual(Wording.title(read, now: now), "21% 3h 40m · 5% 6d")
         XCTAssertNotNil(read?.week?.resetsAt, "a time with fractions of a second")
     }
 
     func testReadsTheOlderFieldsWhenThereIsNoList() {
         let read = usage(#"{"five_hour": {"utilization": 40, "resets_at": null}, "seven_day": {"utilization": 12.6}}"#)
-        XCTAssertEqual(Wording.title(read, now: now), "5h 40% · 7d 13%")
+        XCTAssertEqual(Wording.title(read, now: now), "40% 5h · 13% 7d")
         XCTAssertEqual(read?.warningAt, 75)
         XCTAssertEqual(read?.criticalAt, 90)
     }
@@ -45,8 +45,8 @@ final class UsageTests: XCTestCase {
 
     func testAWindowThatEndedShowsADash() {
         let later = now.addingTimeInterval(5 * 3600)
-        XCTAssertEqual(Wording.title(usage(full), now: later), "5h – · 6d 5%")
-        XCTAssertEqual(Wording.title(nil, now: now), "5h – · 7d –")
+        XCTAssertEqual(Wording.title(usage(full), now: later), "– 5h · 5% 6d")
+        XCTAssertEqual(Wording.title(nil, now: now), "– 5h · – 7d")
     }
 
     func testTimeLeftInTheMenuBar() {

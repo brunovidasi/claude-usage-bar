@@ -49,15 +49,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func draw() {
         let now = Date()
         let usage = store.usage
-        let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         let title = NSMutableAttributedString()
-        func add(_ text: String, _ color: NSColor) {
+        func add(_ text: String, _ weight: NSFont.Weight, _ color: NSColor = .labelColor) {
+            let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: weight)
             title.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
         }
-        // The times are quieter than the percentages, so the two are told apart at a glance.
+        // Told apart by weight, not by a grey, which is hard to read over a wallpaper.
         for (index, part) in Wording.parts(usage, now: now).enumerated() {
-            add((index > 0 ? "  " : "") + part.left + " ", .secondaryLabelColor)
-            add(part.percent, part.level.color ?? .labelColor)
+            if index > 0 { add(" · ", .regular) }
+            add(part.percent, .bold, part.level.color ?? .labelColor)
+            add(" " + part.left, .regular)
         }
         item.button?.attributedTitle = title
         item.button?.alphaValue = store.isStale ? 0.5 : 1

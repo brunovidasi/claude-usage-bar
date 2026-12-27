@@ -2,9 +2,9 @@
 
 Your Claude plan's usage in the Mac's menu bar, always visible:
 
-    3h 28m 22%  6d 5%
+    22% 3h 28m · 5% 6d
 
-First the 5-hour session, then the week: the time left until it resets, and how much of it is used. The week
+First the 5-hour session, then the week: how much of it is used, and the time left until it resets. The week
 counts whole days until its last one. The percentages turn orange, then red, at the levels Anthropic sets (75%
 and 90% at the time of writing). A click shows when each limit resets, weekly limits
 per model if the plan has them, and Refresh, Open at login and Quit.
@@ -33,7 +33,7 @@ at login; the menu switches that off. Run it again after a change to the code.
 ## When the numbers are greyed out
 
 They are the last ones read, and the menu says why. Usually the login has expired: it lasts a few hours and
-only Claude Code renews it, so use Claude Code once. `5h –` or `7d –` means the limit has reset since the last reading.
+only Claude Code renews it, so use Claude Code once. `– 5h` or `– 7d` means the limit has reset since the last reading.
 
 The address isn't a documented Anthropic API, so it may change. If the menu says the answer can't be read,
 `Sources/UsageCore/Usage.swift` is the place to fix.

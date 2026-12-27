@@ -2,12 +2,16 @@
 
 Your Claude plan's usage in the Mac's menu bar, always visible:
 
-    22% 3h 28m · 5% 6d
+**26%** 3h 29m · **6%** 6d
 
-First the 5-hour session, then the week: how much of it is used, and the time left until it resets. The week
-counts whole days until its last one. The percentages turn orange, then red, at the levels Anthropic sets (75%
-and 90% at the time of writing). A click shows when each limit resets, weekly limits
-per model if the plan has them, and Refresh, Open at login and Quit.
+| Shown | Means |
+| --- | --- |
+| **26%** 3h 29m | 26% of the 5-hour session is used, and it resets in 3 hours 29 minutes |
+| **6%** 6d | 6% of the week is used, and it resets in 6 days (hours and minutes on its last day) |
+
+The percentages turn orange, then red, at the levels Anthropic sets (75% and 90% at the time of writing). A
+click shows when each limit resets, weekly limits per model if the plan has them, and Refresh, Open at login
+and Quit.
 
 It counts everything on the plan: claude.ai, Claude Code, desktop and mobile.
 

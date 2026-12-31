@@ -19,12 +19,23 @@ This is a personal project, not made or endorsed by Anthropic.
 
 ## Install
 
-Needs macOS 14 or later, Xcode, and Claude Code signed in.
+Needs macOS 14 or later, and Claude Code signed in on the same Mac with a Claude plan.
+
+1. Download `Claude-Usage-Bar.dmg` from the
+   [latest release](https://github.com/brunovidasi/claude-usage-bar/releases/latest) and open it.
+2. Drag the app into Applications, and open it from there.
+3. macOS blocks it the first time, because it isn't signed with a paid Apple developer account. Go to
+   System Settings, Privacy & Security, scroll down, and click **Open Anyway**.
+
+The first time, it also sets itself to open at login; the menu switches that off.
+
+### From the code
+
+Needs Xcode as well.
 
     scripts/install.sh
 
-This builds the app, puts it in `~/Applications` and opens it. The first time, it also sets itself to open
-at login; the menu switches that off. Run it again after a change to the code.
+This builds the app, puts it in `~/Applications` and opens it. Run it again after a change to the code.
 
 ## How it works
 
@@ -49,3 +60,5 @@ The address isn't a documented Anthropic API, so it may change. If the menu says
     "dist/Claude Usage Bar.app/Contents/MacOS/ClaudeUsageBar" --print
 
 `--print` takes one reading and prints it without opening the app.
+
+`scripts/dmg.sh` makes `dist/Claude-Usage-Bar.dmg`, for Apple silicon and Intel, to attach to a release.

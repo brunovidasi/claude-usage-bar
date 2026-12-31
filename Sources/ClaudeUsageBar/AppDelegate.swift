@@ -70,9 +70,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         atLogin.state = SMAppService.mainApp.status == .enabled ? .on : .off
     }
 
-    /// Once only, so switching it off stays off.
+    /// Once only, so switching it off stays off. Not before the app is in an Applications folder:
+    /// opened from the disk image, it would be the copy in there that opens at login.
     private func openAtLoginTheFirstTime() {
-        guard !UserDefaults.standard.bool(forKey: "askedToOpenAtLogin") else { return }
+        guard Bundle.main.bundlePath.contains("/Applications/"),
+              !UserDefaults.standard.bool(forKey: "askedToOpenAtLogin") else { return }
         do {
             try SMAppService.mainApp.register()
             UserDefaults.standard.set(true, forKey: "askedToOpenAtLogin")

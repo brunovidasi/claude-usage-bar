@@ -1,13 +1,16 @@
 #!/bin/zsh
-# Builds "dist/Claude Usage Bar.app", signed for this Mac only.
+# Builds "dist/Claude Usage Bar.app", without an Apple developer signature.
+# For this Mac's processor, or with --universal for Apple silicon and Intel.
 set -euo pipefail
 cd "${0:A:h}/.."
 
-swift build -c release
+flags=(-c release)
+[[ "${1:-}" == --universal ]] && flags+=(--arch arm64 --arch x86_64)
+swift build $flags
 app="dist/Claude Usage Bar.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
-cp "$(swift build -c release --show-bin-path)/ClaudeUsageBar" "$app/Contents/MacOS/"
+cp "$(swift build $flags --show-bin-path)/ClaudeUsageBar" "$app/Contents/MacOS/"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
